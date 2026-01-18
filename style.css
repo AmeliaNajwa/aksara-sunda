@@ -8,11 +8,29 @@
 }
 
 :root {
-  --brown-bold: #6b3f1d;
-  --yellow-soft: #e6b97a;
-  --brown-soft: #8a5a2b;
-  --accent: #ffe4b5;
-  --text-dark: #333;
+  /* BACKGROUND */
+  --bg-green-soft: #B7DB7A;
+  --bg-green: #8FCF6A;
+  --bg-blue-soft: #6FAEDC;
+  --bg-blue: #3F7BC8;
+
+  /* AKSEN */
+  --accent-cream: #F3F6D8;
+  --accent-white: #FFFFFF;
+
+  /* TEKS */
+  --text-dark: #23402A;
+  --text-soft: #4A6F5A;
+  --text-light: #F9FBF5;
+
+  /* BUTTON */
+  --btn-green: #7ACB6A;
+  --btn-blue: #4F8EDB;
+  --btn-hover: #5FAEE3;
+
+  /* BORDER / SHADOW */
+  --border-soft: rgba(0,0,0,0.08);
+  --shadow-soft: 0 8px 20px rgba(0,0,0,0.12);
 }
 
 /* =====================
@@ -23,6 +41,13 @@ html {
 }
 
 body {
+  background: linear-gradient(
+    180deg,
+    var(--bg-green-soft) 0%,
+    var(--bg-green) 35%,
+    var(--bg-blue-soft) 70%,
+    var(--bg-blue) 100%
+  );
   font-family: "Comic Sans MS", "Poppins", sans-serif;
   color: var(--text-dark);
 }
@@ -35,22 +60,22 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 14px 20px;
-
-  background: #6b3f1d;
-
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
 }
 
 .logo {
   font-size: 1.4rem;
   font-weight: bold;
-  color: #ffffff;
+  color: #fff;
 }
 
 /* =====================
-   NAVIGATION
+   DESKTOP NAV
 ===================== */
 .desktop-nav a {
   text-decoration: none;
@@ -62,60 +87,86 @@ body {
 }
 
 .desktop-nav a:hover {
-  background: var(--yellow-soft);
+  background: var(--accent-cream);
 }
 
-/* BUTTON HEADER */
+/* HEADER BUTTON DESKTOP */
 #playBtnHeader {
   margin-left: 12px;
   padding: 8px 18px;
   border-radius: 24px;
   border: none;
-
-  background: #e6b97a;
+  background: linear-gradient(
+    135deg,
+    var(--btn-green),
+    var(--btn-blue)
+  );
+  box-shadow: var(--shadow-soft);
   color: #fff;
-
   font-family: "Baloo 2", "Comic Sans MS", sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
-
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #playBtnHeader:hover {
   transform: scale(1.08);
-  box-shadow: 0 6px 14px (#ffe4b5);
+  box-shadow: 0 6px 14px #ffe4b5;
 }
 
 /* =====================
-   MOBILE NAV
+   MOBILE NAVIGATION
 ===================== */
 .menu-toggle {
   display: none;
-  font-size: 1.8rem;
+  font-size: 2rem;
   cursor: pointer;
-  color: #e6b97a;
+  color: var(--text-dark); /* sesuaikan dengan tema baru */
+  z-index: 1001;
+   transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.menu-toggle:hover {
+  color: var(--btn-blue); /* efek hover sesuai tema tombol */
 }
 
 .mobile-nav {
-  display: flex;
+  display: none;
   flex-direction: column;
-  padding: 12px;
+  gap: 12px;
+  padding: 20px;
+  width: 100%;
   background: linear-gradient(
     180deg,
-    var(--brown-soft),
-    var(--yellow-soft)
+    var(--bg-green),
+    var(--bg-blue)
   );
 }
 
-.mobile-nav a {
+.header.nav-open .mobile-nav {
+  display: flex;
+}
+
+.header.nav-open {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.header.nav-open .menu-toggle {
+  color: var(--btn-blue);
+}
+
+.mobile-nav a,
+.mobile-play-btn {
+  text-align: center;
+  width: 100%;
   padding: 12px;
   border-radius: 16px;
   margin-bottom: 6px;
   text-decoration: none;
   font-weight: 600;
-  color: var(--text-dark);
+  color: #6b3f1d; /* warna utama tema */
 }
 
 .mobile-play-btn {
@@ -123,20 +174,16 @@ body {
   padding: 14px 28px;
   border-radius: 32px;
   border: none;
-
   font-family: "Baloo 2", "Comic Sans MS", sans-serif;
   font-size: 1rem;
   font-weight: 800;
-
   background: linear-gradient(
-    135deg,
-    #6b3f1d,
-    #e6b97a
-  );
-
+  135deg,
+  var(--btn-green),
+  var(--btn-blue)
+);
   color: #fff;
   cursor: pointer;
-
   box-shadow: 0 8px 18px rgba(0,0,0,0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -147,7 +194,7 @@ body {
 }
 
 .mobile-play-btn:active {
-  transform: scale(0.96);
+ transform: scale(0.9);
 }
 
 /* =====================
@@ -157,50 +204,50 @@ body {
   display: none;
 }
 
-/* Judul game */
-.game-title {
-  text-align: center;
-  font-size: 1.9rem;
-  color: #ffffff;
-  margin-bottom: 20px;
+/* =====================
+   CEPOT GUIDE RESPONSIVE FIX
+===================== */
+.cepot-img,
+#cepotImg {
+  width: 200px;
+  max-width: 200px;
+  height: auto;
+  object-fit: contain;
+  transition: all 0.3s ease;
 }
 
 /* =====================
-   RESPONSIVE
+   TABLET / MOBILE <= 768px
 ===================== */
 @media (max-width: 768px) {
-  .desktop-nav {
-    display: none;
-  }
-  .menu-toggle {
-    display: block;
-  }
-
-  .cepot-wrapper {
-    width: 150px;
-    height: 150px;
+   .cepot-wrapper {
     right: 10px;
     bottom: 10px;
+    align-items: flex-end;
+  }
+   
+  .desktop-nav { display: none; }
+  .menu-toggle { display: block; }
+   
+  .cepot-img,
+  #cepotImg {
+    width: 90px;
+    max-width: 90px;
+    height: auto;
   }
 
-  .bubble-game {
-    font-size: 0.8rem;
+  .cepot-wrapper .bubble {
+    font-size: 0.75rem;
+    max-width: 150px;
   }
 
-  .cepot-img {
-    width: 160px;
-    max-width: 160px;
-  }
-
-  .cards-container {
-    grid-template-columns: repeat(3, 1fr); /* MOBILE: 3 jajar */
-  }
-
+  /* Header play button responsive */
   #playBtnHeader {
     padding: 8px 14px;
     font-size: 0.85rem;
   }
 
+  /* Background & cover */
   #cover,
   #cards,
   .quiz-page,
@@ -210,67 +257,31 @@ body {
 
   #cards {
     background-position: center center;
-    background-size: contain;
+    background-size: cover;
     background-attachment: scroll;
-    /* memberi ruang supaya konten tidak nutup foto */
-    padding-top: 45vh;
+    padding-top: 45vh; /* beri ruang supaya konten tidak nutup foto */
   }
 }
 
-@media (min-width: 1024px) {
-  .cepot-wrapper {
-    width: 200px;
-    right: 24px;
-    bottom: 24px;
-  }
-
-  .cepot-img {
-    width: 200px;
-    max-width: 200px;
-  }
-
-  .cepot-wrapper .bubble {
-    font-size: 1.1rem;
-    max-width: 260px;
-  }
-}
-
-@media (max-width: 768px) {
-  .cepot-wrapper {
-    width: 110px;
-    right: 10px;
-    bottom: 10px;
-  }
-
-  .cepot-img {
-    width: 110px;
-    max-width: 110px;
-  }
-
-  .cepot-wrapper .bubble {
-    font-size: 0.8rem;
-    max-width: 180px;
-  }
-}
-
+/* =====================
+   HANDPHONE KECIL <= 480px
+===================== */
 @media (max-width: 480px) {
   .cepot-wrapper {
-    width: 120px;
-    height: 120px;
+    width: 100px;
+    bottom: 10px;
+    right: 10px;
   }
-  
-  .cepot-img {
-    width: 90px;
+
+  .cepot-img,
+  #cepotImg {
+    width: 70px;
+    height: auto;
   }
 
   .cepot-wrapper .bubble {
-    font-size: 0.75rem;
-    max-width: 150px;
-  }
-
-  #cepotImg {
-    width: 130px !important;
-    height: 130px !important;
+    font-size: 0.7rem;
+    max-width: 130px;
   }
 }
 
@@ -427,21 +438,13 @@ body {
 #cards {
   min-height: 100vh;
   padding: 100px 20px 60px;
-
-  background-image: none;     /* optional */
-  background-color: transparent;
-}
-
-#cards {
   background: linear-gradient(
     180deg,
-    #c96a1b 0%,     /* atas (vokal) */
-    #d07a22 30%,
-    #e2a32a 55%,    /* tengah (konsonan) */
-    #e6b73a 75%,
-    #f0c94b 100%    /* bawah (rarangken) */
+    var(--bg-green-soft) 0%,
+    var(--bg-green) 35%,
+    var(--bg-blue-soft) 70%,
+    var(--bg-blue) 100%
   );
-
   background-attachment: scroll;
 }
 
@@ -475,16 +478,21 @@ body {
   transform: scale(1.05);
 }
 
-/* CEPOT GUIDE */
+/* =========================
+   CEPOT GUIDE FIXED
+========================= */
 .cepot-wrapper {
   position: fixed;
   right: 16px;
   bottom: 16px;
   width: 180px;
-  height: 180px;
-  min-height: 260px; /* cegah loncat saat ganti ekspresi */
+  height: auto;
+  min-height: unset;
   z-index: 50;
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 #cepotWrapper {
@@ -497,28 +505,17 @@ body {
 }
 
 #cepotImg {
-  width: 100%;      /* desktop */
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
+  width: clamp(120px, 15vw, 150px); /* desktop responsive */
+  height: auto;
   object-fit: contain;
   display: block;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, width 0.2s ease;
 }
 
 #cepotImg.happy,
 #cepotImg.sad {
-  width: 180px;
-  height: 180px;
-}
-
-/* Gambar Cepot */
-.cepot-img {
-  width: 180px;
+  width: clamp(100px, 14vw, 140px);
   height: auto;
-  max-width: 180px;
-  object-fit: contain;
-  transition: all 0.3s ease;
 }
 
 /* Bubble di atas kepala */
@@ -533,7 +530,8 @@ body {
   font-size: 0.9rem;
   max-width: 220px;
   text-align: center;
-  box-shadow: 0 4px 8px rgba(0,0,0,.15);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  word-wrap: break-word;
 }
 
 /* Animasi muncul */
@@ -625,12 +623,6 @@ section {
   margin-top: auto;
   margin-bottom: 40px;
 
-  background: linear-gradient(
-    135deg,
-    #6b3f1d,
-    #e6b97a
-  );
-
   color: #fff;
   cursor: pointer;
 
@@ -641,6 +633,16 @@ section {
 #startBtn:hover {
   transform: translateY(-3px) scale(1.05);
   box-shadow: 0 14px 28px (#6b3f1d);
+}
+
+#startBtn,
+#susunBtn {
+  background: linear-gradient(
+    135deg,
+    var(--btn-green),
+    var(--btn-blue)
+  );
+  color: white;
 }
 
 /* UKURAN MOBILE */
@@ -654,10 +656,6 @@ section {
 /* =====================
    GAME PAGE
 ===================== */
-html {
-  scroll-behavior: smooth;
-}
-
 .page {
   min-height: 100vh;
   padding: 90px 20px 40px;
@@ -670,7 +668,6 @@ html {
   color: #ffffff;
   margin-bottom: 20px;
 }
-
 
 /* =====================
    GRID KARTU LAIN
@@ -714,6 +711,7 @@ html {
   display: block;
   margin-top: 6px;
   font-weight: 700;
+  color: #6b3f1d; /* beri warna teks yang terlihat di atas kartu */
 }
 
   .mini-card {
@@ -756,6 +754,29 @@ html {
   color: #6b3f1d;
 }
 
+/* ===============================
+   TEKS GRID-CARD DARI DATA-LABEL (AMAN)
+================================ */
+.grid-card::after {
+  content: attr(data-label); /* ambil teks dari atribut data-label */
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+  color: #6b3f1d;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  word-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+  .grid-card::after { font-size: 0.85rem; }
+}
+
+@media (max-width: 480px) {
+  .grid-card::after { font-size: 0.8rem; }
+}
+
 /* =========================
    QUIZ PAGE
 ========================= */
@@ -776,7 +797,7 @@ body.quiz-lock {
   align-items: center;
   gap: 24px;
 
-  background-image: url("img/bg_3.png");
+  background-image: url("img/bg_4.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -787,7 +808,8 @@ body.quiz-lock {
   height: 220px;
   background: #ffffff;
   border-radius: 28px;
-  box-shadow: 0 12px 30px (#6b3f1d);
+  box-shadow: 0 12px 30px;
+   color: var(--text-dark);
 
   display: none;
   align-items: center;
@@ -842,7 +864,7 @@ body.quiz-lock {
   background: linear-gradient(180deg, #fff, #ffe0ec);
   color: #6b3f1d;
 
-  box-shadow: 0 6px 16px (#e6b97a);
+  box-shadow: 0 6px 16px rgba(230,185,122,0.9);
   cursor: pointer;
 
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -850,47 +872,47 @@ body.quiz-lock {
 
 .quiz-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px (#6b3f1d);
+  box-shadow: 0 10px 20px rgba(107,63,29,0.6);
 }
 
 .quiz-btn:active {
   transform: scale(0.96);
 }
 
-#startQuizBtn {
-  margin-top: 20px;
-  padding: 16px 34px;
-
-  font-family: "Baloo 2", cursive;
-  font-size: 1.25rem;
-  font-weight: 800;
-
-  border-radius: 999px;
+/* =========================
+   QUIZ OPTION BUTTON
+========================= */
+section.quiz-page .quiz-btn {
+  padding: 14px;
+  border-radius: 18px;
   border: none;
 
-  background: linear-gradient(
-    180deg,
-    #6b3f1d,
-    #e6b97a
-  );
+  font-family: "Baloo 2", cursive;
+  font-size: 1.1rem;
+  font-weight: 700;
 
-  color: white;
-  box-shadow: 0 12px 30px (#e6b97a);
+  background: linear-gradient(180deg, #fff, #ffe0ec);
+  color: #6b3f1d;
 
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
   cursor: pointer;
+
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-#startQuizBtn:hover {
+section.quiz-page .quiz-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px (#e6b97a);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.25);
 }
 
-#startQuizBtn:active {
-  transform: scale(0.95);
+section.quiz-page .quiz-btn:active {
+  transform: scale(0.96);
 }
 
-.quiz-feedback {
+/* =========================
+   QUIZ FEEDBACK
+========================= */
+section.quiz-page .quiz-feedback {
   font-size: 1.1rem;
   font-weight: 700;
   color: #6b3f1d;
@@ -898,47 +920,84 @@ body.quiz-lock {
   min-height: 24px;
 }
 
+/* =========================
+   RESPONSIVE
+========================= */
 @media (max-width: 480px) {
-  .quiz-card {
+  section.quiz-page .quiz-card {
     width: 180px;
     height: 180px;
   }
 
-  .quiz-aksara {
+  section.quiz-page .quiz-aksara {
     width: 120px;
   }
 
-  .quiz-options {
+  section.quiz-page .quiz-options {
     grid-template-columns: 1fr;
   }
 }
 
-.end-quiz-btn {
+/* =========================
+   FINAL QUIZ BUTTON OVERRIDE
+   SESUAI HTML (FIX UTAMA)
+========================= */
+section.quiz-page button#startQuizBtn,
+section.quiz-page button.end-quiz-btn {
+  all: unset;
+  box-sizing: border-box;
+
   margin-top: 10px;
-  padding: 14px 28px;
+  padding: 14px 36px;
+  min-width: 200px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   font-family: "Baloo 2", cursive;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 800;
 
   border-radius: 999px;
-  border: none;
 
-  background: linear-gradient(180deg, #6b3f1d, #e6b97a);
-  color: white;
+  background: linear-gradient(
+    135deg,
+    var(--btn-green),
+    var(--btn-blue)
+  );
+  color: #fff;
 
-  box-shadow: 0 8px 20px (#e6b97a);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
   cursor: pointer;
 
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.end-quiz-btn:hover {
-  transform: translateY(-2px);
+section.quiz-page button#startQuizBtn:hover,
+section.quiz-page button.end-quiz-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.4);
 }
 
-.end-quiz-btn:active {
+section.quiz-page button#startQuizBtn:active,
+section.quiz-page button.end-quiz-btn:active {
   transform: scale(0.95);
+}
+
+/* =========================
+   FINAL QUIZ BUTTON VISIBILITY FIX
+========================= */
+section.quiz-page button#endQuizBtn {
+  display: none; /* default disembunyikan */
+}
+
+section.quiz-page.quiz-active button#startQuizBtn {
+  display: none;
+}
+
+section.quiz-page.quiz-active button#endQuizBtn {
+  display: inline-flex;
 }
 
 /* ===============================
@@ -986,51 +1045,24 @@ body.quiz-lock {
   border: none;
   font-size: 1.1rem;
   font-weight: bold;
-  background: linear-gradient(135deg, #c59a6d, #a4723c);
-  color: #fff;
+  background: linear-gradient(135deg, var(--btn-green), var(--btn-blue)) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px var(--btn-green) !important;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
 }
 
 #susunBtn:hover {
   transform: scale(1.05);
 }
 
-/* Area hasil kartu */
-#hasilSusun {
-  margin-top: 24px;
-  padding: 16px;
-  width: 100%;
-  max-width: 600px;
-  min-height: 120px;
-  border-radius: 18px;
-  background: #fff8ef;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  box-shadow: inset 0 0 0 2px #e2c9a6;
-}
-
-/* Kartu aksara */
-.susun-card {
-  width: clamp(80px, 10vw, 120px);
-  height: 70px;
-  object-fit: contain;
-  background: #fff;
-  padding: 14px;
-  border-radius: 16px;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
-  animation: popIn 0.25s ease;
-}
-
 /* ===============================
-   HASIL SUSUN – FINAL RAPi
+   HALAMAN SUSUN KATA – HASIL SUSUN RESPONSIVE
 ================================ */
+/* Container hasil susun */
 #hasilSusun {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1200px;       /* desktop maksimal */
   min-height: 200px;
   padding: 32px 24px;
   background: #fff8ef;
@@ -1042,34 +1074,41 @@ body.quiz-lock {
   box-shadow: inset 0 0 0 3px #e2c9a6;
 }
 
-/* BARIS PER KATA */
+/* Baris per kata */
 .susun-row {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  flex-wrap: nowrap;
-  gap: 22px;
+  flex-wrap: wrap;       /* desktop & mobile otomatis wrap */
+  gap: 22px;             /* jarak antar kartu desktop */
 }
 
-/* WRAPPER KARTU */
+/* Wrapper kartu */
 .susun-card-wrapper {
   position: relative;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
+  max-width: 100%;
 }
 
-/* KARTU AKSARA UTAMA */
+/* Kartu aksara utama – DESKTOP */
 .susun-card {
-  width: clamp(90px, 9vw, 130px);
-  height: auto;
+  flex: 1 1 clamp(80px, 12%, 140px);  /* desktop fleksibel */
+  max-width: 140px;
+  min-width: 80px;
   padding: 14px;
-  background: #ffffff;
+  background: linear-gradient(145deg, #ffffffcc, var(--accent-cream));
+  border: 1px solid var(--border-soft);
   border-radius: 20px;
   box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.2s ease;
 }
 
-/* RARANGKEN */
+/* Rarangken (ikon tambahan di pojok) */
 .susun-rarangken {
   position: absolute;
   top: -22px;
@@ -1079,7 +1118,7 @@ body.quiz-lock {
   pointer-events: none;
 }
 
-/* TEKS LATIN DI BAWAH */
+/* Teks latin di bawah kartu */
 .susun-text {
   margin-top: 10px;
   font-size: 15px;
@@ -1088,8 +1127,8 @@ body.quiz-lock {
   letter-spacing: 1px;
 }
 
-/* Animasi muncul */
-@keyframes popIn {
+/* Animasi muncul kartu */
+@keyframes popInSusun {
   from {
     transform: scale(0.6);
     opacity: 0;
@@ -1100,41 +1139,8 @@ body.quiz-lock {
   }
 }
 
-/* BARIS PER KATA */
-#hasilSusun {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 32px;
-}
-
-.susun-card-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  display: inline-flex;
-  margin: 6px;
-  justify-content: center;
-}
-
-.susun-row {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: nowrap;
-}
-
-.susun-text {
-  margin-top: 6px;
-  font-size: 14px;
-  color: #6b3f1d;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-
 /* ===============================
-   RESPONSIVE
+   RESPONSIVE TABLET / MOBILE
 ================================ */
 @media (max-width: 768px) {
   #hasilSusun {
@@ -1147,13 +1153,15 @@ body.quiz-lock {
   }
 
   .susun-card {
-    width: 90px;
+    flex: 1 1 90px;       /* tablet menyesuaikan ruang */
+    max-width: 90px;
   }
 }
 
 @media (max-width: 480px) {
   #hasilSusun {
-    padding: 22px 12px;
+    padding: 16px;
+    gap: 12px;
   }
 
   .susun-row {
@@ -1161,14 +1169,107 @@ body.quiz-lock {
   }
 
   .susun-card {
-    width: 82px;
+    flex: 1 1 clamp(60px, 22vw, 90px);  /* handphone */
+    max-width: 90px;
   }
 
   .susun-text {
     font-size: 14px;
   }
+
+  .susun-rarangken {
+    width: clamp(24px, 10vw, 40px);
+    top: -16px;
+    right: -10px;
+  }
+
+  /* FIX CEPOT POSITION HANDPHONE */
+  .cepot-wrapper {
+    min-height: unset !important;
+    height: auto;
+    right: 10px;
+    bottom: 10px;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
 }
 
+/* ===============================
+   MOBILE NAV FIX
+================================ */
+@media (max-width: 768px) {
+
+  /* Saat mobile nav aktif */
+  .header.nav-open {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Sembunyikan logo & toggle */
+  .header.nav-open .logo,
+  .header.nav-open .menu-toggle {
+    display: none;
+  }
+
+  /* Mobile nav full rapi */
+  .mobile-nav {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .mobile-nav a,
+  .mobile-play-btn {
+    text-align: center;
+    width: 100%;
+  }
+}
+
+/* ===============================
+   FIX MOBILE TOGGLE (WAJIB)
+================================ */
+@media (max-width: 768px) {
+
+  /* Mobile nav default TERTUTUP */
+  .mobile-nav {
+    display: none;
+  }
+
+  /* Muncul saat header punya class nav-open */
+  .header.nav-open .mobile-nav {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .cepot-wrapper {
+    pointer-events: none;
+  }
+}
+
+/* ===============================
+   FINAL MOBILE BACKGROUND FIX
+================================ */
+@media (max-width: 768px) {
+  #cover {
+    background-image: url("img/bg_hp1.png") !important;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center bottom;
+  }
+
+  .quiz-page,
+  .susun-page {
+    background-image: url("img/bg_hp2.png") !important;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+}
+     
 /* =====================
    FOOTER
 ===================== */
@@ -1180,9 +1281,10 @@ body.quiz-lock {
 
   background: linear-gradient(
     180deg,
-    #e6b97a,
-    #6b3f1d
+    var(--bg-green),
+    var(--bg-blue)
   );
+  color: var(--text-light);
 }
 
 .highlight {

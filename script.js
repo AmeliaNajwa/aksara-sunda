@@ -322,6 +322,7 @@ const cardsData = [
   },
   {
     id: "pamaeh",
+     rarangkenId: "pamaeh",
     label: "Aksara Rarangken",
     frontImg: "img/front_pamaeh.png",
     backImg: "img/back_pamaeh.png",
@@ -519,8 +520,26 @@ document.querySelectorAll("[data-scroll]").forEach(link => {
 });
 
 /* MOBILE MENU */
-menuToggle.addEventListener("click", () => {
-  mobileNav.classList.toggle("hidden");
+window.addEventListener("DOMContentLoaded", () => {
+  const menuToggle = document.getElementById("menuToggle");
+  const mobileNav = document.getElementById("mobileNav");
+  const header = document.querySelector(".header");
+
+  if (!menuToggle || !mobileNav) return;
+
+  // Toggle menu
+  menuToggle.addEventListener("click", () => {
+    header.classList.toggle("nav-open");
+  });
+
+  // Tutup menu saat klik link
+  document.querySelectorAll("[data-scroll]").forEach(link => {
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      scrollToSection(link.dataset.scroll);
+      header.classList.remove("nav-open");
+    });
+  });
 });
 
 /* =====================
@@ -781,10 +800,20 @@ function startQuiz() {
   document.getElementById("cards")?.classList.add("cards-hidden");
 
   // UI
-  document.getElementById("startQuizBtn").classList.add("hidden");
-  document.getElementById("endQuizBtn").classList.remove("hidden");
-  document.getElementById("quizAksara").classList.remove("hidden");
-  document.getElementById("quizOptions").classList.remove("hidden");
+  // Ambil tombol
+const startBtn = document.getElementById("startQuizBtn");
+const endBtn = document.getElementById("endQuizBtn");
+
+// 🔒 KUNCI STATE QUIZ
+quizSection.classList.add("quiz-active");
+
+// ✅ HANYA SATU TOMBOL
+startBtn.classList.add("hidden");
+endBtn.classList.remove("hidden");
+
+// Tampilkan quiz
+document.getElementById("quizAksara").classList.remove("hidden");
+document.getElementById("quizOptions").classList.remove("hidden");
 
   // tampilkan quiz
   quizSection.classList.add("quiz-active");
@@ -922,10 +951,19 @@ function endQuizManual() {
   document.getElementById("cards")
     ?.classList.remove("cards-hidden");
 
-  document.getElementById("startQuizBtn").classList.remove("hidden");
-  document.getElementById("endQuizBtn").classList.add("hidden");
-  document.getElementById("quizAksara").classList.add("hidden");
-  document.getElementById("quizOptions").classList.add("hidden");
+  const startBtn = document.getElementById("startQuizBtn");
+const endBtn = document.getElementById("endQuizBtn");
+
+// 🔓 RESET STATE QUIZ
+quizSection.classList.remove("quiz-active");
+
+// ✅ KEMBALIKAN KE KONDISI AWAL
+startBtn.classList.remove("hidden");
+endBtn.classList.add("hidden");
+
+// Sembunyikan quiz
+document.getElementById("quizAksara").classList.add("hidden");
+document.getElementById("quizOptions").classList.add("hidden");
 
   quizSound.pause();
 quizSound.currentTime = 0;
@@ -945,6 +983,17 @@ window.addEventListener("DOMContentLoaded", () => {
   renderRarangkenMenu();
   loadCard(currentCard);
 
+   // 🔒 RESET UI QUIZ (INI KUNCINYA)
+  const startBtn = document.getElementById("startQuizBtn");
+const endBtn = document.getElementById("endQuizBtn");
+const quizSection = document.getElementById("quiz");
+
+startBtn?.classList.remove("hidden");
+endBtn?.classList.add("hidden");
+document.getElementById("quizAksara")?.classList.add("hidden");
+document.getElementById("quizOptions")?.classList.add("hidden");
+quizSection?.classList.remove("quiz-active");
+
   startBtn?.addEventListener("click", startGame);
   playBtnHeader?.addEventListener("click", startGame);
 
@@ -955,7 +1004,7 @@ window.addEventListener("DOMContentLoaded", () => {
   console.log("APP READY ✅");
 });
 
-/* QUIZ GAME 2 */
+/* GAME 2 */
 document.getElementById("susunBtn")
   ?.addEventListener("click", susunKata);
 
@@ -997,11 +1046,8 @@ function getVokal(key) {
   );
 }
 
-function getRarangken(name) {
-  return cardsData.find(c =>
-    c.type === "rarangken" &&
-    c.frontImg.toLowerCase().includes(`_${name}`)
-  );
+function getRarangken(id) {
+  return cardsData.find(c => c.type === "rarangken" && c.id === id);
 }
 
 /* === MAIN === */
@@ -1020,13 +1066,23 @@ function susunKata() {
 
   /* === PETA VOKAL → RARANGKEN === */
   const vokalMap = {
-    a: null,
-    i: "panghulu",
-    u: "panyiku",
-    e: "pamepet",
     é: "paneleng",
+    e: "pamepet",
     eu: "paneuleung",
-    o: "panolong"
+    i: "panghulu",
+    o: "panolong",
+    u: "panyiku"
+    // a → inherent
+  };
+
+  /* === PERUBAHAN BUNYI DARI 'a' (WAJIB RARANGKEN) === */
+  const perubahanVokal = {
+    ai: "panghulu",
+    au: "panyiku",
+    ae: "pamepet",
+    aé: "paneleng",
+    ao: "panolong",
+    aeu: "paneuleung"
   };
 
   const kataList = input.split(/\s+/);
@@ -1037,73 +1093,159 @@ function susunKata() {
 
     let i = 0;
     let prevIsKonsonan = false;
+    let lastKonsonanWrapper = null;
 
     while (i < kata.length) {
       const sisa = kata.slice(i);
 
-      /* === AKSARA SWARA (VOKAL BERDIRI) === */
-      const vokalKey = Object.keys(vokalMap)
-        .sort((a, b) => b.length - a.length)
-        .find(v => sisa.startsWith(v));
+      /* === 1. VOKAL BERDIRI === */
+      if (!prevIsKonsonan) {
+        const vokalKeys = ['eu', 'é', 'e', 'i', 'o', 'u', 'a'];
+        const vokalKey = vokalKeys.find(v => sisa.startsWith(v));
 
-      if (vokalKey && !prevIsKonsonan) {
-        const vokal = getVokal(vokalKey);
-        if (vokal) {
-          const img = document.createElement("img");
-          img.src = vokal.frontImg;
-          img.className = "susun-card";
-          baris.appendChild(img);
+        if (vokalKey) {
+          const vokal = getVokal(vokalKey);
+          if (vokal) {
+            const img = document.createElement("img");
+            img.src = vokal.frontImg;
+            img.className = "susun-card";
+            baris.appendChild(img);
+          }
+          i += vokalKey.length;
+          continue;
         }
-        i += vokalKey.length;
-        prevIsKonsonan = false;
-        continue;
       }
 
-      /* === KONSONAN === */
-      const konsonanKey = KONSONAN_SET
+      /* === 2. PERUBAHAN VOKAL 'a' === */
+      const perubahanKey = Object.keys(perubahanVokal)
         .sort((a, b) => b.length - a.length)
         .find(k => sisa.startsWith(k));
 
-      if (!konsonanKey) {
-        i++;
-        prevIsKonsonan = false;
-        continue;
-      }
-
-      const konsonan = getKonsonan(konsonanKey);
-      if (!konsonan) {
-        i++;
-        prevIsKonsonan = false;
-        continue;
-      }
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "susun-card-wrapper";
-
-      const base = document.createElement("img");
-      base.src = konsonan.frontImg;
-      base.className = "susun-card";
-      wrapper.appendChild(base);
-      baris.appendChild(wrapper);
-
-      i += konsonanKey.length;
-      prevIsKonsonan = true;
-
-      /* === RARANGKEN (VOKAL SETELAH KONSONAN) === */
-      const vokalSetelah = Object.keys(vokalMap)
-        .sort((a, b) => b.length - a.length)
-        .find(v => kata.slice(i).startsWith(v));
-
-      if (vokalSetelah && vokalMap[vokalSetelah]) {
-        const r = getRarangken(vokalMap[vokalSetelah]);
+      if (prevIsKonsonan && lastKonsonanWrapper && perubahanKey) {
+        const r = getRarangken(perubahanVokal[perubahanKey]);
         if (r) {
           const img = document.createElement("img");
           img.src = r.frontImg;
           img.className = "susun-rarangken";
-          wrapper.appendChild(img);
+          lastKonsonanWrapper.appendChild(img);
         }
-        i += vokalSetelah.length;
+        i += perubahanKey.length;
         prevIsKonsonan = false;
+        lastKonsonanWrapper = null;
+        continue;
+      }
+
+      /* === 3. KONSONAN MATI → PAMAÉH === */
+      if (
+        prevIsKonsonan &&
+        lastKonsonanWrapper &&
+        i + 1 < kata.length &&
+        KONSONAN_SET.some(k => sisa.startsWith(k)) &&
+        !['a','i','u','e','é','o'].some(v => sisa.startsWith(v)) &&
+        !sisa.startsWith("ng") &&
+        !sisa.startsWith("r") &&
+        !perubahanKey
+      ) {
+        const pamaeh = getRarangken("pamaeh");
+        if (pamaeh) {
+          const img = document.createElement("img");
+          img.src = pamaeh.frontImg;
+          img.className = "susun-rarangken";
+          lastKonsonanWrapper.appendChild(img);
+        }
+        prevIsKonsonan = false;
+        lastKonsonanWrapper = null;
+        continue;
+      }
+
+      /* === 4. KONSONAN === */
+      const konsonanKey = KONSONAN_SET
+        .sort((a, b) => b.length - a.length)
+        .find(k => sisa.startsWith(k));
+
+      if (konsonanKey) {
+        const konsonan = getKonsonan(konsonanKey);
+        if (konsonan) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "susun-card-wrapper";
+
+          const base = document.createElement("img");
+          base.src = konsonan.frontImg;
+          base.className = "susun-card";
+
+          wrapper.appendChild(base);
+          baris.appendChild(wrapper);
+
+          prevIsKonsonan = true;
+          lastKonsonanWrapper = wrapper;
+          i += konsonanKey.length;
+          continue;
+        }
+      }
+
+      /* === 5. VOKAL SETELAH KONSONAN === */
+      if (prevIsKonsonan && lastKonsonanWrapper) {
+        const vokalKeys = ['eu', 'é', 'e', 'i', 'o', 'u', 'a'];
+        const vokalSetelah = vokalKeys.find(v => sisa.startsWith(v));
+
+        if (vokalSetelah) {
+          if (vokalSetelah !== 'a') {
+            const r = getRarangken(vokalMap[vokalSetelah]);
+            if (r) {
+              const img = document.createElement("img");
+              img.src = r.frontImg;
+              img.className = "susun-rarangken";
+              lastKonsonanWrapper.appendChild(img);
+            }
+          }
+          i += vokalSetelah.length;
+          prevIsKonsonan = false;
+          lastKonsonanWrapper = null;
+          continue;
+        }
+      }
+
+      /* === 6. AKHIR NG === */
+      if (prevIsKonsonan && lastKonsonanWrapper && sisa.startsWith("ng")) {
+        const r = getRarangken("panyecek");
+        if (r) {
+          const img = document.createElement("img");
+          img.src = r.frontImg;
+          img.className = "susun-rarangken";
+          lastKonsonanWrapper.appendChild(img);
+        }
+        i += 2;
+        prevIsKonsonan = false;
+        lastKonsonanWrapper = null;
+        continue;
+      }
+
+      /* === 7. PAMINGKAL R === */
+      if (prevIsKonsonan && lastKonsonanWrapper && sisa.startsWith("r")) {
+        const r = getRarangken("pamingkal");
+        if (r) {
+          const img = document.createElement("img");
+          img.src = r.frontImg;
+          img.className = "susun-rarangken";
+          lastKonsonanWrapper.appendChild(img);
+        }
+        i += 1;
+        continue;
+      }
+
+      i++;
+      prevIsKonsonan = false;
+      lastKonsonanWrapper = null;
+    }
+
+    /* === FINAL CHECK === */
+    if (prevIsKonsonan && lastKonsonanWrapper) {
+      const pamaeh = getRarangken("pamaeh");
+      if (pamaeh) {
+        const img = document.createElement("img");
+        img.src = pamaeh.frontImg;
+        img.className = "susun-rarangken";
+        lastKonsonanWrapper.appendChild(img);
       }
     }
 
